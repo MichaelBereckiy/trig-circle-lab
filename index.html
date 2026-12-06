@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Числовая окружность: точки и дуги</title>
+<style>
+  :root {
+    --blue: #4b91e2;
+    --blue-dark: #347acb;
+    --line: #d9dfe7;
+    --panel: #f7f8fa;
+    --text: #343a40;
+    --muted: #78828d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f6f8;
+    color: var(--text);
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 12px 28px;
+  }
+  h1 { font-size: 21px; font-weight: 600; margin: 0 0 15px; }
+  #app { width: min(760px, 98vw); }
+  #inputPanel {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 1px 3px rgba(25, 45, 70, .06);
+  }
+  .input-label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 7px 2px;
+  }
+  #controls { display: flex; align-items: stretch; gap: 8px; }
+  .entry-wrap {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    flex: 1;
+    border: 1px solid #cbd3dd;
+    border-radius: 7px;
+    background: #fff;
+    overflow: hidden;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .entry-wrap:focus-within {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 2px rgba(75,145,226,.14);
+  }
+  .entry-prefix {
+    color: #718096;
+    font-size: 15px;
+    padding: 0 11px;
+    border-right: 1px solid #e5e9ef;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    background: #fafbfd;
+    user-select: none;
+  }
+  #entry {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    border: 0;
+    outline: 0;
+    padding: 0 12px;
+    font-size: 17px;
+    color: #202830;
+    background: transparent;
+    font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+  }
+  #entry::placeholder { color: #a0a8b2; }
+  button { font-family: inherit; }
+  button.big {
+    min-height: 42px;
+    border: 0;
+    border-radius: 7px;
+    padding: 0 15px;
+    background: var(--blue);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button.big:hover { background: var(--blue-dark); }
+  button.big.secondary {
+    width: 44px;
+    padding: 0;
+    background: #eef3f8;
+    color: #526477;
+    border: 1px solid #d5dee8;
+    font-size: 18px;
+  }
+  button.big.secondary:hover { background: #e3edf8; }
+  #result {
+    color: #2e7d32;
+    margin: 5px 2px 0;
+    min-height: 0;
+    font-size: 14px;
+    max-width: 100%;
+    text-align: left;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  #result:empty { display: none; }
+  #result.err { color: #c62828; }
+  #keyboard {
+    margin: 9px 0 12px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(25,45,70,.05);
+  }
+  #keyboard.hidden { display: none; }
+  .keyboard-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #687482;
+    font-size: 12px;
+    margin: 0 2px 8px;
+  }
+  #kbClose {
+    width: 25px;
+    height: 25px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #7d8792;
+    font-size: 17px;
+    cursor: pointer;
+  }
+  #kbClose:hover { background: #eef2f6; color: #303943; }
+  #keyGrid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .kkey {
+    min-width: 0;
+    height: 43px;
+    border: 1px solid #d7dde5;
+    border-radius: 6px;
+    background: #f8f9fb;
+    color: #303944;
+    font-size: 17px;
+    font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    box-shadow: 0 1px 0 rgba(20,35,50,.04);
+  }
+  .kkey:hover { background: #edf4fc; border-color: #9ebfe5; }
+  .kkey:active { background: #dceafb; }
+  .kkey.op { color: #286eb5; }
+  .kkey.utility { color: #687482; background: #f1f3f6; }
+  .kkey.del { color: #b33b3b; background: #fff5f4; border-color: #f0d5d2; }
+  .kkey.action { background: #e8f1fc; color: #286eb5; border-color: #c8dcf5; font-family: Arial, sans-serif; font-size: 14px; font-weight: 600; }
+  .kkey.wide { grid-column: span 2; }
+  canvas {
+    display: block;
+    background: #fff;
+    border: 1px solid #dce1e7;
+    border-radius: 9px;
+    width: min(600px, 94vw);
+    height: auto;
+    margin: 0 auto;
+    cursor: crosshair;
+  }
+  #trigPanel {
+    width: min(600px, 94vw);
+    margin: 10px auto 0;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    box-shadow: 0 1px 3px rgba(25,45,70,.04);
+  }
+  .trig-title {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #394552;
+  }
+  #trigPrompt {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  #trigValues {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 10px;
+  }
+  #trigValues[hidden] { display: none; }
+  .trig-value {
+    min-width: 0;
+    padding: 9px 7px;
+    background: #f5f8fc;
+    border: 1px solid #e3eaf2;
+    border-radius: 7px;
+    text-align: center;
+  }
+  .trig-name {
+    display: block;
+    color: #6b7785;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .trig-number {
+    display: block;
+    color: #263746;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    font-family: "Cambria Math", Georgia, serif;
+  }
+  @media (max-width: 420px) {
+    #trigValues { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    body { padding: 12px 8px 22px; }
+    h1 { font-size: 18px; margin-bottom: 12px; }
+    #inputPanel { padding: 9px; }
+    #controls { gap: 6px; }
+    #entry { font-size: 15px; padding: 0 8px; }
+    .entry-prefix { padding: 0 8px; }
+    button.big { padding: 0 10px; font-size: 13px; }
+    button.big.secondary { width: 40px; }
+    #keyboard { padding: 8px; }
+    #keyGrid { gap: 5px; }
+    .kkey { height: 39px; font-size: 16px; }
+  }
+  @media (max-width: 390px) {
+    .entry-prefix { display: none; }
+    button.big { padding: 0 8px; }
+    #keyGrid { gap: 4px; }
+    .kkey { height: 36px; }
+  }
+</style>
+</head>
+<body>
+<h1>Числовая окружность</h1>
+<main id="app">
+  <section id="inputPanel" aria-label="Ввод математического выражения">
+    <label class="input-label" for="entry">Ввод</label>
+    <div id="controls">
+      <div class="entry-wrap">
+        <span class="entry-prefix" aria-hidden="true">ƒx</span>
+        <input id="entry" value="(-1)^nπ/4 + πn" spellcheck="false"
+               autocomplete="off" aria-label="Математическое выражение"
+               placeholder="Введите выражение или неравенство">
+      </div>
+      <button class="big" onclick="draw()">Построить</button>
+      <button class="big secondary" id="kbToggle" onclick="toggleKeyboard()"
+              aria-label="Скрыть или показать математическую клавиатуру"
+              aria-expanded="true" title="Клавиатура">⌨</button>
+    </div>
+    <div id="result" aria-live="polite"></div>
+  </section>
+
+  <section id="keyboard" aria-label="Математическая клавиатура">
+    <div class="keyboard-head">
+      <span>Математическая клавиатура</span>
+      <button id="kbClose" onclick="toggleKeyboard()" title="Скрыть клавиатуру" aria-label="Скрыть клавиатуру">×</button>
+    </div>
+    <div id="keyGrid"></div>
+  </section>
+
+  <canvas id="cv" width="600" height="600"></canvas>
+
+  <section id="trigPanel" aria-live="polite" aria-label="Тригонометрические функции выбранной точки">
+    <h2 class="trig-title">Синус, косинус, тангенс и котангенс</h2>
+    <div id="trigPrompt">Нажми на отмеченную точку окружности, чтобы вычислить её тригонометрические функции.</div>
+    <div id="trigValues" hidden></div>
+  </section>
+</main>
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const result = document.getElementById('result');
+const entry = document.getElementById('entry');
+const keyboard = document.getElementById('keyboard');
+const TWO_PI = 2 * Math.PI;
+const PI = Math.PI;
+
+// Точки, которые сейчас нарисованы на окружности и доступны для выбора.
+let selectablePoints = [];
+let selectedPoint = null;
+
+/* ==================== Математика ==================== */
+
+function evalFormula(expr, n) {
+  // Поддерживаем обычные и типографские математические знаки.
+  // Умножение можно писать явно (2*pi) или опускать (2pi, pi*n, 2(n+1)).
+  const s = String(expr)
+    .toLowerCase()
+    .replace(/π/g, 'pi')
+    .replace(/[−–]/g, '-')
+    .replace(/[×·]/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/,/g, '.')
+    .replace(/\s+/g, '');
+
+  if (!s) throw new Error('Пустая формула');
+
+  const tokens = s.match(/(?:\d+(?:\.\d*)?|\.\d+)|pi|n|[()+\-*/^]|./g) || [];
+  const allowed = new Set(['pi', 'n', '(', ')', '+', '-', '*', '/', '^']);
+
+  if (tokens.join('') !== s || tokens.some(t =>
+    !allowed.has(t) && !/^\d+(?:\.\d*)?$/.test(t) && !/^\.\d+$/.test(t)
+  )) {
+    throw new Error('Неизвестный символ в формуле');
+  }
+
+  let pos = 0;
+
+  function startsFactor(token) {
+    return token === '(' || token === 'pi' || token === 'n' ||
+      (token !== undefined && (/^\d/.test(token) || token[0] === '.'));
+  }
+
+  // + и - имеют меньший приоритет, чем умножение и деление.
+  function expression() {
+    let value = term();
+    while (tokens[pos] === '+' || tokens[pos] === '-') {
+      const op = tokens[pos++];
+      const right = term();
+      value = op === '+' ? value + right : value - right;
+    }
+    return value;
+  }
+
+  // Умножение, деление и неявное умножение: 3pi, pi*n, 2(n+1).
+  function term() {
+    let value = unary();
+    while (pos < tokens.length) {
+      const token = tokens[pos];
+      if (token === '*' || token === '/') {
+        pos++;
+        const right = unary();
+        if (token === '/' && right === 0) throw new Error('Деление на ноль');
+        value = token === '*' ? value * right : value / right;
+      } else if (startsFactor(token)) {
+        value *= unary();
+      } else {
+        break;
+      }
+    }
+    return value;
+  }
+
+  // Унарный минус расположен ниже степени: -(1)^n = -(1^n),
+  // а (-1)^n возводит отрицательную единицу в степень n.
+  function unary() {
+    if (tokens[pos] === '+') {
+      pos++;
+      return unary();
+    }
+    if (tokens[pos] === '-') {
+      pos++;
+      return -unary();
+    }
+    return power();
+  }
+
+  // Степень правоассоциативна: 2^3^2 = 2^(3^2).
+  function power() {
+    const base = primary();
+    if (tokens[pos] === '^') {
+      pos++;
+      const exponent = unary();
+      return Math.pow(base, exponent);
+    }
+    return base;
+  }
+
+  function primary() {
+    const token = tokens[pos++];
+    if (token === 'pi') return PI;
+    if (token === 'n') return n;
+
+    if (token === '(') {
+      const value = expression();
+      if (tokens[pos] !== ')') throw new Error('Не закрыта скобка');
+      pos++;
+      return value;
+    }
+
+    if (token !== undefined && (/^\d/.test(token) || token[0] === '.')) {
+      return Number(token);
+    }
+
+    throw new Error('Неправильная формула');
+  }
+
+  const value = expression();
+  if (pos !== tokens.length || !Number.isFinite(value)) {
+    throw new Error('Проверьте формулу');
+  }
+  return value;
+}
+
+function nicePi(value, tol = 1e-9) {
+  if (Math.abs(value) < tol) return '0';
+  for (let d = 1; d <= 48; d++) {
+    const k = value / PI * d;
+    const kr = Math.round(k);
+    if (Math.abs(k - kr) < tol * d && kr !== 0) {
+      const num = (Math.abs(kr) === 1 ? '' : Math.abs(kr)) + (d === 1 ? 'π' : 'π/' + d);
+      return kr < 0 ? '-' + num : num;
+    }
+  }
+  return value.toFixed(3);
+}
+
+function norm(t) { return ((t % TWO_PI) + TWO_PI) % TWO_PI; }
+
+// Расстояние по окружности между двумя углами (учитывает переход через 0)
+function circDist(a, b) {
+  const d = Math.abs(a - b);
+  return Math.min(d, TWO_PI - d);
+}
+
+// Раскрываем все вхождения +/- в полный набор вариантов:
+// "a +/- b +/- c" -> ["a + b + c", "a + b - c", "a - b + c", "a - b - c"]
+function expandVariants(expr) {
+  let variants = [expr];
+  let guard = 0;
+  while (variants.some(v => v.includes('+/-')) && guard++ < 8) {
+    const next = [];
+    for (const v of variants) {
+      const i = v.indexOf('+/-');
+      if (i === -1) { next.push(v); continue; }
+      next.push(v.slice(0, i) + '+' + v.slice(i + 4));
+      next.push(v.slice(0, i) + '-' + v.slice(i + 4));
+    }
+    variants = next;
+    if (variants.length > 64) break;
+  }
+  return variants;
+}
+
+function collectForVariant(expr) {
+  const points = [];
+  let emptyStreak = 0;
+  for (let n = 0; n < 400; n++) {
+    const t = evalFormula(expr, n);
+    if (!isFinite(t)) throw new Error('invalid');
+    const tn = norm(t);
+    const dup = points.some(s => {
+      const diff = Math.abs(tn - s);
+      return diff < 1e-6 || TWO_PI - diff < 1e-6;
+    });
+    if (dup) {
+      emptyStreak++;
+      if (emptyStreak >= 60 && points.length) break;
+    } else {
+      points.push(tn);
+      emptyStreak = 0;
+    }
+  }
+  return { points, repeating: emptyStreak >= 60 && points.length > 0 };
+}
+
+function collectPoints(expr) {
+  const variants = expandVariants(expr);
+  const all = [];
+  let allRepeating = true;
+  for (const v of variants) {
+    const r = collectForVariant(v.trim());
+    if (!r.repeating) allRepeating = false;
+    for (const p of r.points) {
+      const dup = all.some(s => circDist(p, s) < 1e-6);
+      if (!dup) all.push(p);
+    }
+  }
+  all.sort((a, b) => a - b);
+  return { points: all, repeating: allRepeating };
+}
+
+// Разбор неравенства; понимает и вид "a < t < b", и вид "a > t > b"
+function parseIneq(s) {
+  s = s.replace(/≤/g, '<=').replace(/≥/g, '>=');
+  s = s.split(/[,;]\s*n\s*∈?\s*Z/i)[0];
+  const gt = s.match(/^\s*(.+?)\s*(>=?)\s*t\s*(>=?)\s*(.+?)\s*$/);
+  if (gt && gt[2].includes('>')) {
+    s = gt[4] + (gt[3] === '>=' ? ' <= ' : ' < ') +
+        't' + (gt[2] === '>=' ? ' <= ' : ' < ') + gt[1];
+  }
+  const m = s.match(/^\s*(.+?)\s*(<=?)\s*t\s*(<=?)\s*(.+?)\s*$/);
+  if (!m) throw new Error('bad');
+  return { aStr: m[1], leftClosed: m[2] === '<=',
+           bStr: m[4], rightClosed: m[3] === '<=' };
+}
+
+function isInequality(s) {
+  return /[<≤]/.test(s) || (/[>≥]/.test(s) && /t/.test(s));
+}
+
+function fail() {
+  selectablePoints = [];
+  resetTrigPanel();
+  result.textContent = 'Ошибка в формуле';
+  result.className = 'err';
+}
+
+// Сообщение «решений нет»
+function empty() {
+  result.textContent =
+    'Решений нет (∅): левая граница не меньше правой ни при одном n';
+  result.className = 'err';
+}
+
+/* ==================== Рисование ==================== */
+
+function drawBase(cx, cy, R) {
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TWO_PI);
+  ctx.strokeStyle = '#87CEEB'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx - R - 20, cy); ctx.lineTo(cx + R + 20, cy);
+  ctx.moveTo(cx, cy - R - 20); ctx.lineTo(cx, cy + R + 20);
+  ctx.strokeStyle = '#999'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.font = '16px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#666';
+  for (const [name, a] of [['0', 0], ['π/2', PI/2], ['π', PI], ['3π/2', 3*PI/2]]) {
+    ctx.fillText(name, cx + (R + 26) * Math.cos(a), cy - (R + 26) * Math.sin(a));
+  }
+}
+
+function drawPoints(expr) {
+  let res;
+  try { res = collectPoints(expr); } catch (e) { return fail(); }
+  const pts = res.points;
+  if (!pts.length) return fail();
+
+  const cx = cv.width / 2, cy = cv.height / 2;
+  const R = Math.min(cx, cy) - 60;
+  drawBase(cx, cy, R);
+
+  // Запоминаем координаты нарисованных точек для выбора мышью или касанием.
+  selectablePoints = pts.map(t => ({
+    angle: t,
+    x: cx + R * Math.cos(t),
+    y: cy - R * Math.sin(t)
+  }));
+  selectedPoint = null;
+
+  const showLabels = res.repeating && pts.length <= 36;
+
+  ctx.font = '14px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const t of pts) {
+    const x = cx + R * Math.cos(t), y = cy - R * Math.sin(t);
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, TWO_PI);
+    ctx.fillStyle = 'red'; ctx.fill();
+    if (showLabels) {
+      const sx = Math.cos(t) >= 0 ? 1 : -1, sy = Math.sin(t) >= 0 ? -1 : 1;
+      ctx.fillStyle = 'darkred';
+      ctx.fillText(nicePi(t), x + 16 * sx, y + 13 * sy);
+    }
+  }
+
+  // Не выводим список отмеченных точек под полем ввода.
+  // Ошибки и ответы для неравенств по-прежнему отображаются.
+  result.textContent = '';
+  result.className = '';
+}
+
+/* ==================== Тригонометрические функции точки ==================== */
+
+function resetTrigPanel() {
+  selectedPoint = null;
+  const prompt = document.getElementById('trigPrompt');
+  const values = document.getElementById('trigValues');
+  if (!prompt || !values) return;
+  prompt.textContent = 'Нажми на отмеченную точку окружности, чтобы вычислить её тригонометрические функции.';
+  values.replaceChildren();
+  values.hidden = true;
+}
+
+function formatTrigValue(value) {
+  if (value === null || !Number.isFinite(value)) return 'не определён';
+  if (Math.abs(value) < 1e-10) return '0';
+  if (Math.abs(value - 1) < 1e-10) return '1';
+  if (Math.abs(value + 1) < 1e-10) return '−1';
+  return Number(value.toFixed(6)).toString().replace('.', ',');
+}
+
+function showTrigValues(point) {
+  selectedPoint = point;
+
+  // На единичной окружности cos = x, sin = y,
+  // tg = y/x, ctg = x/y.
+  const x = Math.cos(point.angle);
+  const y = Math.sin(point.angle);
+  const tg = Math.abs(x) < 1e-10 ? null : y / x;
+  const ctg = Math.abs(y) < 1e-10 ? null : x / y;
+
+  const items = [
+    ['sin', y],
+    ['cos', x],
+    ['tg', tg],
+    ['ctg', ctg]
+  ];
+
+  const prompt = document.getElementById('trigPrompt');
+  const values = document.getElementById('trigValues');
+  prompt.textContent = 'Значения для выбранной точки:';
+  values.replaceChildren();
+
+  for (const [name, value] of items) {
+    const card = document.createElement('div');
+    card.className = 'trig-value';
+
+    const label = document.createElement('span');
+    label.className = 'trig-name';
+    label.textContent = name;
+
+    const number = document.createElement('span');
+    number.className = 'trig-number';
+    number.textContent = formatTrigValue(value);
+
+    card.append(label, number);
+    values.appendChild(card);
+  }
+
+  values.hidden = false;
+
+  // Выделяем выбранную точку тонким внешним кольцом.
+  ctx.beginPath();
+  ctx.arc(point.x, point.y, 10, 0, TWO_PI);
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+}
+
+function handleCanvasPointSelection(event) {
+  if (!selectablePoints.length) return;
+
+  const rect = cv.getBoundingClientRect();
+  const clickX = (event.clientX - rect.left) * cv.width / rect.width;
+  const clickY = (event.clientY - rect.top) * cv.height / rect.height;
+
+  let nearest = null;
+  let nearestDistance = Infinity;
+
+  for (const point of selectablePoints) {
+    const distance = Math.hypot(clickX - point.x, clickY - point.y);
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearest = point;
+    }
+  }
+
+  // Допуск больше радиуса маркера, чтобы по нему было удобно нажимать.
+  if (nearest && nearestDistance <= 18) {
+    showTrigValues(nearest);
+  }
+}
+
+// Определяем период положений дуг: наименьшее p, при котором границы
+// при n и n + p попадают в те же точки окружности
+function detectArcPeriod(aStr, bStr) {
+  for (let p = 1; p <= 64; p++) {
+    let ok = true;
+    for (const n of [0, 1, 2, 3]) {
+      const a1 = norm(evalFormula(aStr, n)), a2 = norm(evalFormula(aStr, n + p));
+      const b1 = norm(evalFormula(bStr, n)), b2 = norm(evalFormula(bStr, n + p));
+      if (circDist(a1, a2) > 1e-6 || circDist(b1, b2) > 1e-6) { ok = false; break; }
+    }
+    if (ok) return p;
+  }
+  return null; // период не найден в пределах 64 шагов
+}
+
+function drawArc(raw) {
+  let aStr, bStr, lc, rc;
+  try {
+    const p = parseIneq(raw);
+    aStr = p.aStr; bStr = p.bStr;
+    lc = p.leftClosed; rc = p.rightClosed;
+  } catch (e) { return fail(); }
+
+  // Проверяем, что формулы границ вообще вычислимы
+  try {
+    evalFormula(aStr, 0); evalFormula(bStr, 0);
+  } catch (e) { return fail(); }
+
+  const cx = cv.width / 2, cy = cv.height / 2;
+  const R = Math.min(cx, cy) - 60;
+  drawBase(cx, cy, R);
+
+  // Перебор n: ровно один полный период положений дуг,
+  // либо запасной широкий диапазон, если период не найден
+  const period = detectArcPeriod(aStr, bStr);
+  const nValues = period !== null
+    ? Array.from({ length: period }, (_, i) => i)
+    : Array.from({ length: 61 }, (_, i) => i - 30);
+
+  const drawnArcs = new Set();     // ключи уже нарисованных дуг
+  const drawnEnds = new Set();     // уже нарисованные концы
+  const intervals = [];            // для текстового ответа
+  let anyValid = false;            // есть ли хоть один непустой интервал
+
+  for (const n of nValues) {
+    let aRaw, bRaw;
+    try {
+      aRaw = evalFormula(aStr, n);
+      bRaw = evalFormula(bStr, n);
+    } catch (e) { return fail(); }
+    if (!isFinite(aRaw) || !isFinite(bRaw)) return fail();
+
+    // Проверка корректности интервала: должно быть a < b (иначе решений нет)
+    if (bRaw - aRaw <= 1e-9) continue;
+    anyValid = true;
+
+    const a0 = norm(aRaw);
+
+    // длина дуги: из сырой разности границ
+    let sweep = (bRaw - aRaw) % TWO_PI;
+    if (sweep < 1e-9) sweep += TWO_PI;
+    if (sweep < 1e-9) sweep = TWO_PI;   // интервал длиной ровно 2π — вся окружность
+    const b0 = norm(a0 + sweep);
+
+    const key = a0.toFixed(6) + '_' + b0.toFixed(6);
+    const isNew = !drawnArcs.has(key);
+    if (isNew) {
+      drawnArcs.add(key);
+      intervals.push({ a: a0, b: b0, lc, rc });
+
+      // адаптивная толщина: очень маленькая дуга не должна выглядеть пятном
+      const arcLengthPx = sweep * R;
+      const lineWidth = Math.min(8, Math.max(1.5, arcLengthPx / 4));
+
+      // подкрашенный сектор
+      ctx.beginPath(); ctx.moveTo(cx, cy);
+      if (sweep >= TWO_PI - 1e-9) ctx.arc(cx, cy, R * 0.999, 0, TWO_PI);
+      else ctx.arc(cx, cy, R * 0.999, -a0, -(a0 + sweep), true);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(46,125,50,0.15)'; ctx.fill();
+
+      // сама дуга
+      ctx.beginPath();
+      if (sweep >= TWO_PI - 1e-9) ctx.arc(cx, cy, R, 0, TWO_PI);
+      else ctx.arc(cx, cy, R, -a0, -(a0 + sweep), true);
+      ctx.lineWidth = lineWidth; ctx.strokeStyle = '#2e7d32';
+      ctx.lineCap = 'round'; ctx.stroke();
+    }
+
+    // концы дуги: закрашенные при <=, выколотые при <; без повторов
+    const ka = a0.toFixed(6), kb = b0.toFixed(6);
+    if (!drawnEnds.has(ka)) { endpoint(a0, lc); drawnEnds.add(ka); }
+    if (!drawnEnds.has(kb)) { endpoint(b0, rc); drawnEnds.add(kb); }
+  }
+
+  // Ни при одном n интервал не непустой — решений нет
+  if (!anyValid) return empty();
+
+  intervals.sort((x, y) => x.a - y.a);
+
+  const parts = intervals.map(o =>
+    (o.lc ? '[' : '(') + nicePi(o.a) + ' + 2πk;  ' +
+    nicePi(o.b) + ' + 2πk' + (o.rc ? ']' : ')')
+  );
+  let text = 'Ответ:  t ∈ ' + parts.join('  ∪  ') + ',  k ∈ Z';
+  if (period === null) {
+    text += '   (сдвиг несоизмерим с 2π: показаны положения для n = −30…30)';
+  }
+  result.textContent = text;
+}
+
+function endpoint(t, closed) {
+  const cx = cv.width / 2, cy = cv.height / 2;
+  const R = Math.min(cx, cy) - 60;
+  const x = cx + R * Math.cos(t), y = cy - R * Math.sin(t);
+  ctx.beginPath(); ctx.arc(x, y, 8, 0, TWO_PI);
+  if (closed) { ctx.fillStyle = 'red'; ctx.fill(); }
+  else {
+    ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = 'red'; ctx.stroke();
+  }
+  ctx.font = '15px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'darkred';
+  const sx = Math.cos(t) >= 0 ? 1 : -1, sy = Math.sin(t) >= 0 ? -1 : 1;
+  ctx.fillText(nicePi(t), x + 22 * sx, y + 15 * sy);
+}
+
+function draw() {
+  result.className = '';
+  const raw = entry.value.trim();
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  selectablePoints = [];
+  resetTrigPanel();
+  if (!raw) return;
+  if (isInequality(raw)) drawArc(raw);
+  else drawPoints(raw);
+}
+
+/* ==================== Математическая клавиатура ==================== */
+
+function insert(text) {
+  const start = entry.selectionStart;
+  const end = entry.selectionEnd;
+  entry.value = entry.value.slice(0, start) + text + entry.value.slice(end);
+  const pos = start + text.length;
+  entry.focus();
+  entry.setSelectionRange(pos, pos);
+  draw();
+}
+
+function backspace() {
+  const start = entry.selectionStart;
+  const end = entry.selectionEnd;
+
+  if (start === end && start > 0) {
+    entry.value = entry.value.slice(0, start - 1) + entry.value.slice(start);
+    entry.setSelectionRange(start - 1, start - 1);
+  } else if (start !== end) {
+    entry.value = entry.value.slice(0, start) + entry.value.slice(end);
+    entry.setSelectionRange(start, start);
+  }
+
+  entry.focus();
+  draw();
+}
+
+function makeKey(label, value, className = '') {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'kkey' + (className ? ' ' + className : '');
+  button.textContent = label;
+  button.setAttribute('aria-label', label);
+  button.addEventListener('mousedown', event => event.preventDefault());
+  button.addEventListener('click', () => {
+    if (value === 'BACKSPACE') {
+      backspace();
+    } else if (value === 'CLEAR') {
+      entry.value = '';
+      entry.focus();
+      draw();
+    } else if (value === 'DRAW') {
+      draw();
+      entry.focus();
+    } else {
+      insert(value);
+    }
+  });
+  return button;
+}
+
+function addKey(label, value, className = '') {
+  document.getElementById('keyGrid').appendChild(
+    makeKey(label, value, className)
+  );
+}
+
+function toggleKeyboard() {
+  const hidden = keyboard.classList.toggle('hidden');
+  const toggle = document.getElementById('kbToggle');
+  toggle.textContent = hidden ? '⌨' : '⌨';
+  toggle.setAttribute('aria-expanded', String(!hidden));
+  toggle.title = hidden ? 'Показать клавиатуру' : 'Скрыть клавиатуру';
+  toggle.classList.toggle('active', !hidden);
+}
+
+// Компоновка ориентирована на математическую клавиатуру GeoGebra:
+// переменные и π, цифры, основные операции, скобки и неравенства.
+// Кнопки вставляют только поддерживаемые парсером символы.
+[
+  ['n', 'n', 'op'], ['t', 't', 'op'], ['π', 'π', 'op'],
+  ['7', '7'], ['8', '8'], ['9', '9'], ['×', '*', 'op'], ['÷', '/', 'op'],
+
+  ['(', '(', 'op'], [')', ')', 'op'], ['^', '^', 'op'],
+  ['4', '4'], ['5', '5'], ['6', '6'], ['+', '+', 'op'], ['−', '-', 'op'],
+
+  ['<', ' < ', 'op'], ['>', ' > ', 'op'], ['≤', ' <= ', 'op'], ['≥', ' >= ', 'op'],
+  ['1', '1'], ['2', '2'], ['3', '3'], ['±', '+/-', 'op'],
+
+  ['⌫', 'BACKSPACE', 'del'], ['0', '0'], ['.', '.'], [',', ','],
+  ['∈ Z', ', n ∈ Z', 'utility'], ['Очистить', 'CLEAR', 'utility wide'],
+  ['Построить', 'DRAW', 'action wide']
+].forEach(([label, value, className = '']) => {
+  addKey(label, value, className);
+});
+
+cv.addEventListener('click', handleCanvasPointSelection);
+
+entry.addEventListener('change', draw);
+entry.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); draw(); } });
+draw();
+</script>
+</body>
+</html>
