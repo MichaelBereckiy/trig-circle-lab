@@ -183,12 +183,19 @@
   }
   #trigPanel {
     width: min(600px, 94vw);
-    margin: 10px auto 0;
+    margin: 9px auto 12px;
     padding: 12px 14px;
     background: #fff;
     border: 1px solid var(--line);
     border-radius: 9px;
     box-shadow: 0 1px 3px rgba(25,45,70,.04);
+  }
+  #trigPanel.hidden { display: none; }
+  .trig-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
   .trig-title {
     margin: 0 0 6px;
@@ -270,6 +277,9 @@
       <button class="big secondary" id="kbToggle" onclick="toggleKeyboard()"
               aria-label="Скрыть или показать математическую клавиатуру"
               aria-expanded="true" title="Клавиатура">⌨</button>
+      <button class="big secondary" id="trigToggle" onclick="toggleTrigPanel()"
+              aria-label="Скрыть или показать тригонометрические значения"
+              aria-expanded="true" title="Тригонометрические значения">sin</button>
     </div>
     <div id="result" aria-live="polite"></div>
   </section>
@@ -282,13 +292,15 @@
     <div id="keyGrid"></div>
   </section>
 
-  <canvas id="cv" width="600" height="600"></canvas>
-
   <section id="trigPanel" aria-live="polite" aria-label="Тригонометрические функции выбранной точки">
-    <h2 class="trig-title">Синус, косинус, тангенс и котангенс</h2>
+    <div class="trig-head">
+      <h2 class="trig-title">Синус, косинус, тангенс и котангенс</h2>
+    </div>
     <div id="trigPrompt">Нажми на отмеченную точку окружности, чтобы вычислить её тригонометрические функции.</div>
     <div id="trigValues" hidden></div>
   </section>
+
+  <canvas id="cv" width="600" height="600"></canvas>
 </main>
 <script>
 const cv = document.getElementById('cv');
@@ -593,7 +605,42 @@ function resetTrigPanel() {
   values.hidden = true;
 }
 
-function formatTrigValue(value) {
+// Точные значения для стандартных углов с шагом 15° (π/12).
+// Это включает все основные углы школьной числовой окружности:
+// 0, π/6, π/4, π/3, π/2 и их симметричные значения.
+const EXACT_SIN = [
+  '0', '(√6−√2)/4', '1/2', '√2/2', '√3/2', '(√6+√2)/4',
+  '1', '(√6+√2)/4', '√3/2', '√2/2', '1/2', '(√6−√2)/4',
+  '0', '−(√6−√2)/4', '−1/2', '−√2/2', '−√3/2',
+  '−(√6+√2)/4', '−1', '−(√6+√2)/4', '−√3/2',
+  '−√2/2', '−1/2', '−(√6−√2)/4'
+];
+
+const EXACT_TAN = [
+  '0', '2−√3', '√3/3', '1', '√3', '2+√3',
+  null, '−(2+√3)', '−√3', '−1', '−√3/3', '−(2−√3)',
+  '0', '2−√3', '√3/3', '1', '√3', '2+√3',
+  null, '−(2+√3)', '−√3', '−1', '−√3/3', '−(2−√3)'
+];
+
+function exactTrigValue(angle, kind) {
+  const normalized = norm(angle);
+  const step = PI / 12;
+  const index = Math.round(normalized / step) % 24;
+
+  // Не подменяем произвольный угол значением ближайшего стандартного.
+  if (circDist(normalized, index * step) > 1e-8) return null;
+
+  if (kind === 'sin') return EXACT_SIN[index];
+  if (kind === 'cos') return EXACT_SIN[(6 - index + 24) % 24];
+  if (kind === 'tg') return EXACT_TAN[index] || 'не определён';
+  if (kind === 'ctg') return EXACT_TAN[(6 - index + 24) % 24] || 'не определён';
+  return null;
+}
+
+function formatTrigValue(value, angle, kind) {
+  const exact = exactTrigValue(angle, kind);
+  if (exact !== null) return exact;
   if (value === null || !Number.isFinite(value)) return 'не определён';
   if (Math.abs(value) < 1e-10) return '0';
   if (Math.abs(value - 1) < 1e-10) return '1';
@@ -612,10 +659,10 @@ function showTrigValues(point) {
   const ctg = Math.abs(y) < 1e-10 ? null : x / y;
 
   const items = [
-    ['sin', y],
-    ['cos', x],
-    ['tg', tg],
-    ['ctg', ctg]
+    ['sin', y, 'sin'],
+    ['cos', x, 'cos'],
+    ['tg', tg, 'tg'],
+    ['ctg', ctg, 'ctg']
   ];
 
   const prompt = document.getElementById('trigPrompt');
@@ -623,7 +670,7 @@ function showTrigValues(point) {
   prompt.textContent = 'Значения для выбранной точки:';
   values.replaceChildren();
 
-  for (const [name, value] of items) {
+  for (const [name, value, kind] of items) {
     const card = document.createElement('div');
     card.className = 'trig-value';
 
@@ -633,7 +680,7 @@ function showTrigValues(point) {
 
     const number = document.createElement('span');
     number.className = 'trig-number';
-    number.textContent = formatTrigValue(value);
+    number.textContent = formatTrigValue(value, point.angle, kind);
 
     card.append(label, number);
     values.appendChild(card);
@@ -667,10 +714,36 @@ function handleCanvasPointSelection(event) {
     }
   }
 
-  // Допуск больше радиуса маркера, чтобы по нему было удобно нажимать.
+  // Повторное нажатие по уже выбранной точке снимает выделение.
+  // При выборе другой точки сначала перерисовываем окружность,
+  // чтобы предыдущее оранжевое кольцо не оставалось на холсте.
   if (nearest && nearestDistance <= 18) {
-    showTrigValues(nearest);
+    const clickedAngle = nearest.angle;
+    const isSamePoint = selectedPoint &&
+      circDist(selectedPoint.angle, clickedAngle) < 1e-8;
+
+    draw();
+
+    if (isSamePoint) return;
+
+    const refreshedPoint = selectablePoints.find(point =>
+      circDist(point.angle, clickedAngle) < 1e-8
+    );
+
+    if (refreshedPoint) showTrigValues(refreshedPoint);
   }
+}
+
+function toggleTrigPanel() {
+  const panel = document.getElementById('trigPanel');
+  const toggle = document.getElementById('trigToggle');
+  const hidden = panel.classList.toggle('hidden');
+
+  toggle.setAttribute('aria-expanded', String(!hidden));
+  toggle.title = hidden
+    ? 'Показать тригонометрические значения'
+    : 'Скрыть тригонометрические значения';
+  toggle.classList.toggle('active', !hidden);
 }
 
 // Определяем период положений дуг: наименьшее p, при котором границы
