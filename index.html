@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Числовая окружность: точки и дуги</title>
+<title>Числовая окружность — таблица и справочник</title>
 <style>
   :root {
     --blue: #4b91e2;
@@ -175,11 +175,90 @@
     display: block;
     background: #fff;
     border: 1px solid #dce1e7;
-    border-radius: 9px;
-    width: min(600px, 94vw);
+    border-radius: 14px;
+    width: min(680px, 96vw);
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
     height: auto;
     margin: 0 auto;
     cursor: crosshair;
+    touch-action: manipulation;
+    box-shadow: 0 5px 18px rgba(34, 65, 98, .07);
+  }
+  .view-panel:not([hidden]) {
+    animation: view-enter .28s cubic-bezier(.2,.7,.25,1) both;
+  }
+  @keyframes view-enter {
+    from { opacity: 0; transform: translateY(9px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  }
+  .converter {
+    margin: 0 0 14px;
+    padding: 14px;
+    background: linear-gradient(135deg, #fff, #f8fbff);
+    border: 1px solid #dce5ef;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(35, 60, 90, .05);
+  }
+  .converter-title { margin: 0 0 9px; font-size: 15px; font-weight: 600; color: #435366; }
+  .converter-row { display: grid; grid-template-columns: minmax(0,1fr) 22px minmax(0,1fr); align-items: center; gap: 8px; }
+  .converter-field { min-width: 0; width: 100%; height: 40px; border: 1px solid #d1d9e3; border-radius: 8px; padding: 0 11px; background: #fff; color: #263545; font: 16px 'Cambria Math', Georgia, serif; }
+  .converter-field:focus { outline: 2px solid rgba(75,145,226,.2); border-color: var(--blue); }
+  .converter-arrow { text-align: center; color: #788695; font-size: 20px; }
+  .converter-note { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; text-align: center; }
+  .reference-header { padding: 15px 16px 8px; }
+  .reference-header h2 { margin: 0 0 6px; font-size: 17px; color: #394552; }
+  .reference-header p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .reference-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 11px; padding: 10px 12px 14px; }
+  .reference-card { min-width: 0; padding: 13px; background: #fff; border: 1px solid #e0e6ed; border-radius: 10px; box-shadow: 0 1px 3px rgba(25,45,70,.04); }
+  .reference-card h3 { margin: 0 0 10px; font-size: 14px; color: #36516d; }
+  .reference-card p { margin: 7px 0; color: #485563; font-size: 13px; line-height: 1.55; }
+  .formula-list { display: grid; gap: 7px; }
+  .formula-row { padding: 7px 9px; background: #f5f8fc; border-radius: 7px; font: 14px/1.5 'Cambria Math', 'STIX Two Math', Georgia, serif; overflow-wrap: anywhere; }
+  .reference-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .reference-table th, .reference-table td { padding: 7px 8px; border-bottom: 1px solid #e9edf2; text-align: center; }
+  .reference-table th { color: #627286; background: #f7f9fc; font-weight: 600; }
+  .reference-table td:first-child, .reference-table th:first-child { text-align: left; }
+  .reference-note { margin: 0 14px 14px; padding: 10px 12px; border-radius: 8px; background: #f4f8fd; color: #5e6d7d; font-size: 12px; line-height: 1.5; }
+
+  .reference-table-card { margin: 0 12px 12px; }
+  .reference-table-card .converter { margin-top: 2px; }
+  .sign-select-label { display:block; font-size:12px; color:var(--muted); margin:0 0 6px; }
+  .reference-select { width:100%; min-height:40px; padding:7px 10px; border:1px solid #d5dee8; border-radius:8px; background:#fff; color:#304255; font:14px Arial,sans-serif; }
+  .sign-circle-wrap { width:min(340px,100%); margin:10px auto 4px; }
+  .sign-circle { display:block; width:100%; height:auto; overflow:visible; }
+  .sign-circle path { transition:fill .2s ease, opacity .2s ease; opacity:.72; }
+  .sign-circle .sign-outline { fill:none; stroke:#60758b; stroke-width:2.2; }
+  .sign-circle .sign-axis { stroke:#9ba9b8; stroke-width:1.6; }
+  .sign-circle .sign-quadrant { font:600 14px Arial,sans-serif; fill:#637386; text-anchor:middle; }
+  .sign-circle .sign-value { font:700 29px Arial,sans-serif; fill:#168653; text-anchor:middle; dominant-baseline:middle; }
+  .sign-circle .sign-value.negative { fill:#d14d4d; }
+  .sign-axis-label { font:12px Arial,sans-serif; fill:#718096; }
+  .sign-explanation { font-weight:600; color:#3e5268 !important; }
+  .graph-view { background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 1px 3px rgba(25,45,70,.05); padding:14px; }
+  .graph-header h2 { margin:0 0 5px; font-size:17px; color:#394552; }
+  .graph-header p { margin:0 0 12px; color:var(--muted); font-size:13px; line-height:1.5; }
+  .graph-controls { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin-bottom:12px; }
+  .graph-fn { min-height:40px; border:1px solid #d7e0e9; border-radius:8px; background:#f7f9fc; color:#46586b; font:600 15px 'Cambria Math',Georgia,serif; cursor:pointer; transition:background .18s,border-color .18s,color .18s,transform .18s; }
+  .graph-fn:hover { border-color:#9bbce0; background:#eef5fd; }
+  .graph-fn.active { background:#e6f1ff; color:#2469ad; border-color:#8eb8e6; box-shadow:inset 0 0 0 1px #c5dcf5; }
+  .graph-canvas-wrap { width:100%; overflow:hidden; border:1px solid #e0e6ed; border-radius:9px; background:linear-gradient(#fff,#fbfdff); }
+  #graphCanvas { display:block; width:100%; height:auto; aspect-ratio:900/470; }
+  .graph-description { margin:10px 2px 6px; color:#46586b; font-size:13px; line-height:1.5; }
+  .graph-legend { display:flex; flex-wrap:wrap; gap:14px; color:#778391; font-size:11px; }
+  .graph-legend span { display:flex; align-items:center; gap:6px; }
+  .legend-line,.legend-dash { width:22px; height:0; border-top:3px solid #287dc2; display:inline-block; }
+  .legend-dash { border-top:2px dashed #d58a32; }
+  @media(max-width:560px) { .reference-table-card { margin:0 8px 10px; } .reference-grid { grid-template-columns:1fr; } .graph-view { padding:11px; } .graph-controls { gap:5px; } .graph-fn { min-height:38px; font-size:14px; } }
+
+  @media (max-width: 560px) {
+    .reference-grid { grid-template-columns: 1fr; }
+    .converter { padding: 11px; }
+    .converter-field { height: 39px; font-size: 15px; }
+    .reference-card { padding: 12px; }
   }
   #trigPanel {
     width: min(600px, 94vw);
@@ -237,8 +316,117 @@
     overflow-wrap: anywhere;
     font-family: "Cambria Math", Georgia, serif;
   }
+
+  /* ---- Переключение между окружностью и таблицей ---- */
+  [hidden] { display: none !important; }
+  .view-switch {
+    display: flex;
+    gap: 5px;
+    padding: 4px;
+    margin: 0 0 10px;
+    background: #e9eef4;
+    border: 1px solid #dce3eb;
+    border-radius: 9px;
+  }
+  .view-tab {
+    flex: 1;
+    min-height: 39px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #596777;
+    font: 600 14px Arial, Helvetica, sans-serif;
+    cursor: pointer;
+  }
+  .view-tab:hover { background: #f7f9fc; }
+  .view-tab.active {
+    background: #fff;
+    color: #286eb5;
+    box-shadow: 0 1px 4px rgba(25,45,70,.12);
+  }
+  #tableView {
+    width: 100%;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(25,45,70,.05);
+    overflow: hidden;
+  }
+  .table-title {
+    margin: 0;
+    padding: 14px 15px 5px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #394552;
+  }
+  .table-description {
+    margin: 0;
+    padding: 0 15px 12px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .trig-table-wrap {
+    overflow-x: auto;
+    padding: 0 12px 12px;
+  }
+  .trig-table {
+    width: 100%;
+    min-width: 1120px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+    font-size: 14px;
+    text-align: center;
+  }
+  .trig-table th,
+  .trig-table td {
+    min-width: 62px;
+    padding: 11px 9px;
+    border-right: 1px solid #e8edf2;
+    border-bottom: 1px solid #e8edf2;
+    white-space: nowrap;
+  }
+  .trig-table thead th {
+    position: sticky;
+    top: 0;
+    background: #edf3fa;
+    color: #40546a;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .trig-table thead th:first-child {
+    left: 0;
+    z-index: 2;
+    min-width: 100px;
+    text-align: left;
+  }
+  .trig-table tbody th {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 100px;
+    background: #f5f8fc;
+    color: #526477;
+    text-align: left;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .trig-table tbody tr:nth-child(even) td { background: #fafbfd; }
+  .trig-table tbody tr:hover td { background: #edf4fc; }
+  .trig-table td:last-child,
+  .trig-table th:last-child { border-right: 0; }
+  .trig-table-note {
+    margin: 8px 2px 0;
+    color: var(--muted);
+    font: 12px/1.45 Arial, Helvetica, sans-serif;
+  }
+
   @media (max-width: 420px) {
     #trigValues { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .view-tab { font-size: 13px; }
   }
   @media (max-width: 640px) {
     body { padding: 12px 8px 22px; }
@@ -264,6 +452,16 @@
 <body>
 <h1>Числовая окружность</h1>
 <main id="app">
+  <nav class="view-switch" role="tablist" aria-label="Режим отображения">
+    <button type="button" class="view-tab active" id="circleTab" role="tab"
+            aria-selected="true" aria-controls="circleView" onclick="switchView('circle')">Окружность</button>
+    <button type="button" class="view-tab" id="referenceTab" role="tab"
+            aria-selected="false" aria-controls="referenceView" onclick="switchView('reference')">Справочник</button>
+    <button type="button" class="view-tab" id="graphTab" role="tab"
+            aria-selected="false" aria-controls="graphView" onclick="switchView('graph')">Графики</button>
+  </nav>
+
+  <div id="circleView" class="view-panel" role="tabpanel" aria-labelledby="circleTab">
   <section id="inputPanel" aria-label="Ввод математического выражения">
     <label class="input-label" for="entry">Ввод</label>
     <div id="controls">
@@ -301,6 +499,243 @@
   </section>
 
   <canvas id="cv" width="600" height="600"></canvas>
+
+  </div><!-- /circleView -->
+
+  <section id="referenceView" class="view-panel" role="tabpanel" aria-labelledby="referenceTab" hidden style="background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 3px rgba(25,45,70,.05);overflow:hidden">
+    <header class="reference-header">
+      <h2>Справочник тригонометрии</h2>
+      <p>Основные свойства синуса, косинуса, тангенса и котангенса. Здесь собраны знаки по четвертям, чётность, периодичность, формулы приведения и тождества.</p>
+    </header>
+
+    <section class="reference-card reference-table-card" aria-label="Табличные тригонометрические значения">
+<section class="converter" aria-label="Конвертер градусов и радиан">
+      <h2 class="converter-title">Конвертер градусов и радиан</h2>
+      <div class="converter-row">
+        <input id="degreesInput" class="converter-field" type="text" value="180°" aria-label="Градусы" autocomplete="off">
+        <span class="converter-arrow" aria-hidden="true">⇄</span>
+        <input id="radiansInput" class="converter-field" type="text" value="π" aria-label="Радианы" autocomplete="off">
+      </div>
+      <p class="converter-note">α<sub>рад</sub> = α<sub>°</sub> · π/180. Полный оборот — 360° = 2π радиан.</p>
+      <div id="converterError" class="trig-table-note" aria-live="polite"></div>
+    </section>
+    <h2 class="table-title">Табличные значения (каждые 30° и 45°)</h2>
+    <p class="table-description">Каждый столбец — точка числовой окружности. В строках указаны радианы и значения четырёх тригонометрических функций.</p>
+    <div class="trig-table-wrap">
+      <table class="trig-table">
+        <thead>
+          <tr>
+            <th>Функция / точка</th>
+            <th>0°</th><th>30°</th><th>45°</th><th>60°</th><th>90°</th>
+            <th>120°</th><th>135°</th><th>150°</th><th>180°</th>
+            <th>210°</th><th>225°</th><th>240°</th><th>270°</th>
+            <th>300°</th><th>315°</th><th>330°</th><th>360°</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Радианы</th>
+            <td>0</td><td>π/6</td><td>π/4</td><td>π/3</td><td>π/2</td>
+            <td>2π/3</td><td>3π/4</td><td>5π/6</td><td>π</td>
+            <td>7π/6</td><td>5π/4</td><td>4π/3</td><td>3π/2</td>
+            <td>5π/3</td><td>7π/4</td><td>11π/6</td><td>2π</td>
+          </tr>
+          <tr>
+            <th scope="row">sin</th>
+            <td>0</td><td>1/2</td><td>√2/2</td><td>√3/2</td><td>1</td>
+            <td>√3/2</td><td>√2/2</td><td>1/2</td><td>0</td>
+            <td>−1/2</td><td>−√2/2</td><td>−√3/2</td><td>−1</td>
+            <td>−√3/2</td><td>−√2/2</td><td>−1/2</td><td>0</td>
+          </tr>
+          <tr>
+            <th scope="row">cos</th>
+            <td>1</td><td>√3/2</td><td>√2/2</td><td>1/2</td><td>0</td>
+            <td>−1/2</td><td>−√2/2</td><td>−√3/2</td><td>−1</td>
+            <td>−√3/2</td><td>−√2/2</td><td>−1/2</td><td>0</td>
+            <td>1/2</td><td>√2/2</td><td>√3/2</td><td>1</td>
+          </tr>
+          <tr>
+            <th scope="row">tg</th>
+            <td>0</td><td>√3/3</td><td>1</td><td>√3</td><td>не определён</td>
+            <td>−√3</td><td>−1</td><td>−√3/3</td><td>0</td>
+            <td>√3/3</td><td>1</td><td>√3</td><td>не определён</td>
+            <td>−√3</td><td>−1</td><td>−√3/3</td><td>0</td>
+          </tr>
+          <tr>
+            <th scope="row">ctg</th>
+            <td>не определён</td><td>√3</td><td>1</td><td>√3/3</td><td>0</td>
+            <td>−√3/3</td><td>−1</td><td>−√3</td><td>не определён</td>
+            <td>√3</td><td>1</td><td>√3/3</td><td>0</td>
+            <td>−√3/3</td><td>−1</td><td>−√3</td><td>не определён</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="trig-table-note">Значения точные. «Не определён» означает, что соответствующая функция не имеет значения при данном угле. Для 0° и 360° указана одна и та же точка окружности.</p>
+    </div>
+    </section>
+
+    <div class="reference-grid">
+      <article class="reference-card sign-card">
+        <h3>Знаки функций по четвертям</h3>
+        <label class="sign-select-label" for="signFunctionSelect">Выбери тригонометрическую функцию</label>
+        <select id="signFunctionSelect" class="reference-select" onchange="updateQuadrantSigns()">
+          <option value="sin">sin t — синус</option>
+          <option value="cos">cos t — косинус</option>
+          <option value="tan">tg t — тангенс</option>
+          <option value="cot">ctg t — котангенс</option>
+        </select>
+        <div class="sign-circle-wrap">
+          <svg id="signCircle" class="sign-circle" viewBox="0 0 360 360" role="img" aria-label="Знаки выбранной функции по четырём четвертям">
+            <path id="signSector1" d="M180 180 L180 50 A130 130 0 0 1 310 180 Z"/>
+            <path id="signSector2" d="M180 180 L50 180 A130 130 0 0 1 180 50 Z"/>
+            <path id="signSector3" d="M180 180 L180 310 A130 130 0 0 1 50 180 Z"/>
+            <path id="signSector4" d="M180 180 L310 180 A130 130 0 0 1 180 310 Z"/>
+            <circle cx="180" cy="180" r="130" class="sign-outline"/>
+            <line x1="25" y1="180" x2="335" y2="180" class="sign-axis"/>
+            <line x1="180" y1="25" x2="180" y2="335" class="sign-axis"/>
+            <text x="242" y="112" class="sign-quadrant">I</text>
+            <text x="118" y="112" class="sign-quadrant">II</text>
+            <text x="118" y="250" class="sign-quadrant">III</text>
+            <text x="242" y="250" class="sign-quadrant">IV</text>
+            <text id="signValue1" x="242" y="151" class="sign-value">+</text>
+            <text id="signValue2" x="118" y="151" class="sign-value">+</text>
+            <text id="signValue3" x="118" y="222" class="sign-value">−</text>
+            <text id="signValue4" x="242" y="222" class="sign-value">+</text>
+            <text x="342" y="174" class="sign-axis-label">x</text>
+            <text x="188" y="19" class="sign-axis-label">y</text>
+          </svg>
+        </div>
+        <p id="signExplanation" class="sign-explanation">Синус положителен в I и II четвертях, отрицателен в III и IV.</p>
+        <p>На координатных осях значения рассматриваются отдельно: там функция может быть равна нулю или не определяться.</p>
+      </article>
+
+      <article class="reference-card">
+        <h3>Чётность и нечётность</h3>
+        <div class="formula-list">
+          <div class="formula-row">sin(−t) = −sin t</div>
+          <div class="formula-row">cos(−t) = cos t</div>
+          <div class="formula-row">tg(−t) = −tg t</div>
+          <div class="formula-row">ctg(−t) = −ctg t</div>
+        </div>
+        <p>Синус, тангенс и котангенс — нечётные функции. Косинус — чётная функция.</p>
+      </article>
+
+      <article class="reference-card">
+        <h3>Периодичность</h3>
+        <div class="formula-list">
+          <div class="formula-row">sin(t + 2πn) = sin t</div>
+          <div class="formula-row">cos(t + 2πn) = cos t</div>
+          <div class="formula-row">tg(t + πn) = tg t</div>
+          <div class="formula-row">ctg(t + πn) = ctg t</div>
+        </div>
+        <p>Здесь n ∈ ℤ. Наименьший положительный период sin и cos равен 2π, а tg и ctg — π.</p>
+      </article>
+
+      <article class="reference-card">
+        <h3>Формулы приведения</h3>
+        <div class="formula-list">
+          <div class="formula-row">sin(π − t) = sin t</div>
+          <div class="formula-row">cos(π − t) = −cos t</div>
+          <div class="formula-row">sin(π + t) = −sin t</div>
+          <div class="formula-row">cos(π + t) = −cos t</div>
+          <div class="formula-row">sin(2π − t) = −sin t</div>
+          <div class="formula-row">cos(2π − t) = cos t</div>
+        </div>
+      </article>
+
+      <article class="reference-card">
+        <h3>Дополнительные углы</h3>
+        <div class="formula-list">
+          <div class="formula-row">sin(π/2 − t) = cos t</div>
+          <div class="formula-row">cos(π/2 − t) = sin t</div>
+          <div class="formula-row">tg(π/2 − t) = ctg t</div>
+          <div class="formula-row">ctg(π/2 − t) = tg t</div>
+          <div class="formula-row">sin(π/2 + t) = cos t</div>
+          <div class="formula-row">cos(π/2 + t) = −sin t</div>
+        </div>
+      </article>
+
+      <article class="reference-card">
+        <h3>Основные тригонометрические тождества</h3>
+        <div class="formula-list">
+          <div class="formula-row">sin²t + cos²t = 1</div>
+          <div class="formula-row">1 + tg²t = 1/cos²t</div>
+          <div class="formula-row">1 + ctg²t = 1/sin²t</div>
+          <div class="formula-row">tg t = sin t / cos t</div>
+          <div class="formula-row">ctg t = cos t / sin t</div>
+          <div class="formula-row">tg t · ctg t = 1</div>
+        </div>
+        <p>Последние три равенства используются там, где соответствующие знаменатели не равны нулю.</p>
+      </article>
+
+      <article class="reference-card">
+        <h3>Формулы сложения</h3>
+        <div class="formula-list">
+          <div class="formula-row">sin(a ± b) = sin a cos b ± cos a sin b</div>
+          <div class="formula-row">cos(a ± b) = cos a cos b ∓ sin a sin b</div>
+          <div class="formula-row">tg(a ± b) = (tg a ± tg b)/(1 ∓ tg a tg b)</div>
+        </div>
+      </article>
+
+      <article class="reference-card">
+        <h3>Двойной угол</h3>
+        <div class="formula-list">
+          <div class="formula-row">sin 2t = 2 sin t cos t</div>
+          <div class="formula-row">cos 2t = cos²t − sin²t</div>
+          <div class="formula-row">cos 2t = 1 − 2sin²t</div>
+          <div class="formula-row">cos 2t = 2cos²t − 1</div>
+          <div class="formula-row">tg 2t = 2tg t/(1 − tg²t)</div>
+        </div>
+      </article>
+
+      <article class="reference-card">
+        <h3>Область определения и значения</h3>
+        <table class="reference-table">
+          <thead><tr><th>Функция</th><th>Область определения</th><th>Множество значений</th></tr></thead>
+          <tbody>
+            <tr><th>sin t</th><td>ℝ</td><td>[−1; 1]</td></tr>
+            <tr><th>cos t</th><td>ℝ</td><td>[−1; 1]</td></tr>
+            <tr><th>tg t</th><td>t ≠ π/2 + πn</td><td>ℝ</td></tr>
+            <tr><th>ctg t</th><td>t ≠ πn</td><td>ℝ</td></tr>
+          </tbody>
+        </table>
+        <p>Во всех ограничениях n ∈ ℤ.</p>
+      </article>
+
+      <article class="reference-card">
+        <h3>Значения на единичной окружности</h3>
+        <div class="formula-list">
+          <div class="formula-row">x = cos t</div>
+          <div class="formula-row">y = sin t</div>
+          <div class="formula-row">tg t = y/x, если x ≠ 0</div>
+          <div class="formula-row">ctg t = x/y, если y ≠ 0</div>
+        </div>
+        <p>Координаты точки единичной окружности равны (cos t; sin t).</p>
+      </article>
+    </div>
+    <p class="reference-note">Обозначение n ∈ ℤ означает, что n — любое целое число. Формулы для tg и ctg применяются только при условии, что выражения определены.</p>
+  </section>
+
+  <section id="graphView" class="view-panel graph-view" role="tabpanel" aria-labelledby="graphTab" hidden>
+    <header class="graph-header">
+      <h2>Графики тригонометрических функций</h2>
+      <p>Выбери функцию, чтобы посмотреть её график на промежутке от −2π до 2π.</p>
+    </header>
+    <div class="graph-controls" role="group" aria-label="Выбор графика">
+      <button class="graph-fn active" data-fn="sin" onclick="selectGraph('sin')">sin x</button>
+      <button class="graph-fn" data-fn="cos" onclick="selectGraph('cos')">cos x</button>
+      <button class="graph-fn" data-fn="tan" onclick="selectGraph('tan')">tg x</button>
+      <button class="graph-fn" data-fn="cot" onclick="selectGraph('cot')">ctg x</button>
+    </div>
+    <div class="graph-canvas-wrap">
+      <canvas id="graphCanvas" width="900" height="470" aria-label="График выбранной тригонометрической функции"></canvas>
+    </div>
+    <p id="graphDescription" class="graph-description">График синуса: период 2π, область значений [−1; 1].</p>
+    <div class="graph-legend">
+      <span><i class="legend-line"></i> График функции</span>
+      <span id="graphAsymptoteLegend"><i class="legend-dash"></i> Вертикальные асимптоты</span>
+    </div>
+  </section>
 </main>
 <script>
 const cv = document.getElementById('cv');
@@ -310,6 +745,30 @@ const entry = document.getElementById('entry');
 const keyboard = document.getElementById('keyboard');
 const TWO_PI = 2 * Math.PI;
 const PI = Math.PI;
+const CANVAS_SIZE = 600;
+const CANVAS_CENTER = CANVAS_SIZE / 2;
+let canvasCssWidth = 600;
+
+// Рисуем в единой логической сетке 600×600, а backing store
+// подстраиваем под ширину экрана и плотность пикселей.
+function resizeCanvas() {
+  const rect = cv.getBoundingClientRect();
+  if (!rect.width) return;
+  canvasCssWidth = rect.width;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const backingSize = Math.round(rect.width * dpr);
+  if (cv.width !== backingSize || cv.height !== backingSize) {
+    cv.width = backingSize;
+    cv.height = backingSize;
+  }
+  const scale = backingSize / CANVAS_SIZE;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+}
+
+// Размер в логических координатах, соответствующий числу CSS-пикселей.
+function screenUnit(px) {
+  return px * CANVAS_SIZE / Math.max(1, canvasCssWidth);
+}
 
 // Точки, которые сейчас нарисованы на окружности и доступны для выбора.
 let selectablePoints = [];
@@ -542,17 +1001,80 @@ function empty() {
 /* ==================== Рисование ==================== */
 
 function drawBase(cx, cy, R) {
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TWO_PI);
-  ctx.strokeStyle = '#87CEEB'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.save();
+
+  // Нежная заливка внутри окружности.
+  const fill = ctx.createRadialGradient(cx, cy, R * .08, cx, cy, R);
+  fill.addColorStop(0, '#ffffff');
+  fill.addColorStop(1, '#f4f9ff');
   ctx.beginPath();
-  ctx.moveTo(cx - R - 20, cy); ctx.lineTo(cx + R + 20, cy);
-  ctx.moveTo(cx, cy - R - 20); ctx.lineTo(cx, cy + R + 20);
-  ctx.strokeStyle = '#999'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.font = '16px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#666';
+  ctx.arc(cx, cy, R, 0, TWO_PI);
+  ctx.fillStyle = fill;
+  ctx.fill();
+
+  // Контур окружности.
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, TWO_PI);
+  ctx.strokeStyle = '#4f9bd8';
+  ctx.lineWidth = screenUnit(3);
+  ctx.stroke();
+
+  // Оси без мелких насечек — тонкие, но контрастные.
+  ctx.beginPath();
+  ctx.moveTo(cx - R - 22, cy);
+  ctx.lineTo(cx + R + 22, cy);
+  ctx.moveTo(cx, cy - R - 22);
+  ctx.lineTo(cx, cy + R + 22);
+  ctx.strokeStyle = '#9aa9b9';
+  ctx.lineWidth = screenUnit(1.35);
+  ctx.stroke();
+
+  // Небольшие наконечники осей.
+  const arrow = screenUnit(6);
+  ctx.fillStyle = '#8797a8';
+  ctx.beginPath();
+  ctx.moveTo(cx + R + 22, cy);
+  ctx.lineTo(cx + R + 22 - arrow, cy - arrow * .6);
+  ctx.lineTo(cx + R + 22 - arrow, cy + arrow * .6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - R - 22);
+  ctx.lineTo(cx - arrow * .6, cy - R - 22 + arrow);
+  ctx.lineTo(cx + arrow * .6, cy - R - 22 + arrow);
+  ctx.closePath();
+  ctx.fill();
+
+  // Центр окружности.
+  ctx.beginPath();
+  ctx.arc(cx, cy, screenUnit(3), 0, TWO_PI);
+  ctx.fillStyle = '#61758a';
+  ctx.fill();
+
+  // Подписи основных направлений.
+  ctx.font = `${screenUnit(16)}px 'Cambria Math', Georgia, serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#344b62';
   for (const [name, a] of [['0', 0], ['π/2', PI/2], ['π', PI], ['3π/2', 3*PI/2]]) {
-    ctx.fillText(name, cx + (R + 26) * Math.cos(a), cy - (R + 26) * Math.sin(a));
+    ctx.fillText(name, cx + (R + screenUnit(28)) * Math.cos(a),
+      cy - (R + screenUnit(28)) * Math.sin(a));
   }
+
+  // Названия четвертей — спокойные подсказки внутри окружности.
+  ctx.font = `${screenUnit(13)}px Arial, sans-serif`;
+  ctx.fillStyle = '#b2bfcc';
+  const q = R * .48;
+  ctx.fillText('I', cx + q, cy - q);
+  ctx.fillText('II', cx - q, cy - q);
+  ctx.fillText('III', cx - q, cy + q);
+  ctx.fillText('IV', cx + q, cy + q);
+
+  ctx.font = `${screenUnit(14)}px Arial, sans-serif`;
+  ctx.fillStyle = '#61758a';
+  ctx.fillText('x', cx + R + screenUnit(35), cy + screenUnit(16));
+  ctx.fillText('y', cx + screenUnit(14), cy - R - screenUnit(34));
+  ctx.restore();
 }
 
 function drawPoints(expr) {
@@ -561,11 +1083,11 @@ function drawPoints(expr) {
   const pts = res.points;
   if (!pts.length) return fail();
 
-  const cx = cv.width / 2, cy = cv.height / 2;
-  const R = Math.min(cx, cy) - 60;
+  const cx = CANVAS_CENTER, cy = CANVAS_CENTER;
+  const R = 235;
   drawBase(cx, cy, R);
 
-  // Запоминаем координаты нарисованных точек для выбора мышью или касанием.
+  // Координаты хранятся в логической сетке; размер точки остаётся заметным и на телефоне.
   selectablePoints = pts.map(t => ({
     angle: t,
     x: cx + R * Math.cos(t),
@@ -575,20 +1097,35 @@ function drawPoints(expr) {
 
   const showLabels = res.repeating && pts.length <= 36;
 
-  ctx.font = '14px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (const t of pts) {
     const x = cx + R * Math.cos(t), y = cy - R * Math.sin(t);
-    ctx.beginPath(); ctx.arc(x, y, 4, 0, TWO_PI);
-    ctx.fillStyle = 'red'; ctx.fill();
+
+    // Светлый ореол отделяет точку от линии окружности.
+    ctx.beginPath();
+    ctx.arc(x, y, screenUnit(9), 0, TWO_PI);
+    ctx.fillStyle = 'rgba(255,255,255,.96)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(x, y, screenUnit(6.2), 0, TWO_PI);
+    ctx.fillStyle = '#e34857';
+    ctx.fill();
+    ctx.lineWidth = screenUnit(1.5);
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+
     if (showLabels) {
-      const sx = Math.cos(t) >= 0 ? 1 : -1, sy = Math.sin(t) >= 0 ? -1 : 1;
-      ctx.fillStyle = 'darkred';
-      ctx.fillText(nicePi(t), x + 16 * sx, y + 13 * sy);
+      const sx = Math.cos(t) >= 0 ? 1 : -1;
+      const sy = Math.sin(t) >= 0 ? -1 : 1;
+      ctx.font = `${screenUnit(14)}px 'Cambria Math', Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#9f2631';
+      ctx.fillText(nicePi(t), x + screenUnit(17) * sx, y + screenUnit(14) * sy);
     }
   }
 
   // Не выводим список отмеченных точек под полем ввода.
-  // Ошибки и ответы для неравенств по-прежнему отображаются.
   result.textContent = '';
   result.className = '';
 }
@@ -690,9 +1227,9 @@ function showTrigValues(point) {
 
   // Выделяем выбранную точку тонким внешним кольцом.
   ctx.beginPath();
-  ctx.arc(point.x, point.y, 10, 0, TWO_PI);
+  ctx.arc(point.x, point.y, screenUnit(13), 0, TWO_PI);
   ctx.strokeStyle = '#f59e0b';
-  ctx.lineWidth = 3;
+  ctx.lineWidth = screenUnit(3.2);
   ctx.stroke();
 }
 
@@ -700,8 +1237,8 @@ function handleCanvasPointSelection(event) {
   if (!selectablePoints.length) return;
 
   const rect = cv.getBoundingClientRect();
-  const clickX = (event.clientX - rect.left) * cv.width / rect.width;
-  const clickY = (event.clientY - rect.top) * cv.height / rect.height;
+  const clickX = (event.clientX - rect.left) * CANVAS_SIZE / rect.width;
+  const clickY = (event.clientY - rect.top) * CANVAS_SIZE / rect.height;
 
   let nearest = null;
   let nearestDistance = Infinity;
@@ -717,7 +1254,7 @@ function handleCanvasPointSelection(event) {
   // Повторное нажатие по уже выбранной точке снимает выделение.
   // При выборе другой точки сначала перерисовываем окружность,
   // чтобы предыдущее оранжевое кольцо не оставалось на холсте.
-  if (nearest && nearestDistance <= 18) {
+  if (nearest && nearestDistance <= screenUnit(27)) {
     const clickedAngle = nearest.angle;
     const isSamePoint = selectedPoint &&
       circDist(selectedPoint.angle, clickedAngle) < 1e-8;
@@ -774,8 +1311,8 @@ function drawArc(raw) {
     evalFormula(aStr, 0); evalFormula(bStr, 0);
   } catch (e) { return fail(); }
 
-  const cx = cv.width / 2, cy = cv.height / 2;
-  const R = Math.min(cx, cy) - 60;
+  const cx = CANVAS_CENTER, cy = CANVAS_CENTER;
+  const R = 235;
   drawBase(cx, cy, R);
 
   // Перебор n: ровно один полный период положений дуг,
@@ -831,7 +1368,7 @@ function drawArc(raw) {
       ctx.beginPath();
       if (sweep >= TWO_PI - 1e-9) ctx.arc(cx, cy, R, 0, TWO_PI);
       else ctx.arc(cx, cy, R, -a0, -(a0 + sweep), true);
-      ctx.lineWidth = lineWidth; ctx.strokeStyle = '#2e7d32';
+      ctx.lineWidth = Math.max(screenUnit(2), lineWidth); ctx.strokeStyle = '#2e7d32';
       ctx.lineCap = 'round'; ctx.stroke();
     }
 
@@ -858,30 +1395,248 @@ function drawArc(raw) {
 }
 
 function endpoint(t, closed) {
-  const cx = cv.width / 2, cy = cv.height / 2;
-  const R = Math.min(cx, cy) - 60;
+  const cx = CANVAS_CENTER, cy = CANVAS_CENTER;
+  const R = 235;
   const x = cx + R * Math.cos(t), y = cy - R * Math.sin(t);
-  ctx.beginPath(); ctx.arc(x, y, 8, 0, TWO_PI);
+  ctx.beginPath(); ctx.arc(x, y, screenUnit(8), 0, TWO_PI);
   if (closed) { ctx.fillStyle = 'red'; ctx.fill(); }
   else {
     ctx.fillStyle = '#fff'; ctx.fill();
-    ctx.lineWidth = 3; ctx.strokeStyle = 'red'; ctx.stroke();
+    ctx.lineWidth = screenUnit(2.5); ctx.strokeStyle = 'red'; ctx.stroke();
   }
-  ctx.font = '15px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `${screenUnit(15)}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillStyle = 'darkred';
   const sx = Math.cos(t) >= 0 ? 1 : -1, sy = Math.sin(t) >= 0 ? -1 : 1;
-  ctx.fillText(nicePi(t), x + 22 * sx, y + 15 * sy);
+  ctx.fillText(nicePi(t), x + screenUnit(22) * sx, y + screenUnit(15) * sy);
 }
 
 function draw() {
   result.className = '';
   const raw = entry.value.trim();
-  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
   selectablePoints = [];
   resetTrigPanel();
   if (!raw) return;
   if (isInequality(raw)) drawArc(raw);
   else drawPoints(raw);
+}
+
+/* ==================== Переключение режимов ==================== */
+
+function switchView(view) {
+  const views = {
+    circle: ['circleView', 'circleTab'],
+    reference: ['referenceView', 'referenceTab'],
+    graph: ['graphView', 'graphTab']
+  };
+
+  for (const [name, [panelId, tabId]] of Object.entries(views)) {
+    const active = name === view;
+    const panel = document.getElementById(panelId);
+    const tab = document.getElementById(tabId);
+    panel.hidden = !active;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-selected', String(active));
+  }
+
+  // После возврата к окружности пересчитываем разрешение canvas,
+  // чтобы точки и подписи оставались крупными и резкими на телефоне.
+  if (view === 'circle') {
+    requestAnimationFrame(() => {
+      resizeCanvas();
+      draw();
+    });
+  }
+  if (view === 'graph') {
+    requestAnimationFrame(drawTrigGraph);
+  }
+}
+
+/* ==================== Интерактивные знаки по четвертям ==================== */
+
+const quadrantSigns = {
+  sin: ['+', '+', '−', '−'],
+  cos: ['+', '−', '−', '+'],
+  tan: ['+', '−', '+', '−'],
+  cot: ['+', '−', '+', '−']
+};
+
+function updateQuadrantSigns() {
+  const kind = document.getElementById('signFunctionSelect').value;
+  const signs = quadrantSigns[kind];
+  const names = { sin: 'Синус', cos: 'Косинус', tan: 'Тангенс', cot: 'Котангенс' };
+  const phrases = {
+    sin: 'Синус положителен в I и II четвертях, отрицателен в III и IV.',
+    cos: 'Косинус положителен в I и IV четвертях, отрицателен во II и III.',
+    tan: 'Тангенс положителен в I и III четвертях, отрицателен во II и IV.',
+    cot: 'Котангенс положителен в I и III четвертях, отрицателен во II и IV.'
+  };
+  signs.forEach((sign, index) => {
+    const node = document.getElementById('signValue' + (index + 1));
+    node.textContent = sign;
+    node.classList.toggle('negative', sign === '−');
+    const sector = document.getElementById('signSector' + (index + 1));
+    sector.style.fill = sign === '+' ? '#ccebdc' : '#f7d8d8';
+  });
+  document.getElementById('signExplanation').textContent = phrases[kind];
+  document.getElementById('signCircle').setAttribute('aria-label',
+    'Знаки функции ' + names[kind] + ' по четвертям: ' + signs.join(', '));
+}
+
+/* ==================== Графики тригонометрических функций ==================== */
+
+let activeGraph = 'sin';
+
+function selectGraph(kind) {
+  activeGraph = kind;
+  document.querySelectorAll('.graph-fn').forEach(button => {
+    button.classList.toggle('active', button.dataset.fn === kind);
+  });
+  drawTrigGraph();
+}
+
+function drawTrigGraph() {
+  const canvas = document.getElementById('graphCanvas');
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  const cssWidth = Math.max(280, rect.width || 600);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const width = 900;
+  const height = 470;
+  const backingW = Math.round(cssWidth * dpr);
+  const backingH = Math.round(backingW * height / width);
+  if (canvas.width !== backingW || canvas.height !== backingH) {
+    canvas.width = backingW;
+    canvas.height = backingH;
+  }
+  const g = canvas.getContext('2d');
+  g.setTransform(backingW / width, 0, 0, backingW / width, 0, 0);
+  g.clearRect(0, 0, width, height);
+
+  const left = 64, right = 22, top = 24, bottom = 54;
+  const plotW = width - left - right;
+  const plotH = height - top - bottom;
+  const xMin = -2 * Math.PI, xMax = 2 * Math.PI;
+  const yMin = (activeGraph === 'tan' || activeGraph === 'cot') ? -4 : -1.35;
+  const yMax = -yMin;
+  const X = x => left + (x - xMin) / (xMax - xMin) * plotW;
+  const Y = y => top + (yMax - y) / (yMax - yMin) * plotH;
+
+  // Grid and axes.
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, width, height);
+  g.font = '13px Arial'; g.textAlign = 'center'; g.textBaseline = 'top';
+  const xTicks = [
+    [-2 * Math.PI, '−2π'], [-3 * Math.PI / 2, '−3π/2'], [-Math.PI, '−π'],
+    [-Math.PI / 2, '−π/2'], [0, '0'], [Math.PI / 2, 'π/2'],
+    [Math.PI, 'π'], [3 * Math.PI / 2, '3π/2'], [2 * Math.PI, '2π']
+  ];
+  g.strokeStyle = '#e9eef3'; g.lineWidth = 1;
+  for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
+    const py = Y(y);
+    g.beginPath(); g.moveTo(left, py); g.lineTo(width - right, py); g.stroke();
+    g.fillStyle = '#748293'; g.textAlign = 'right'; g.textBaseline = 'middle';
+    g.fillText(String(y).replace('-', '−'), left - 12, py);
+  }
+  xTicks.forEach(([x, label]) => {
+    const px = X(x);
+    g.beginPath(); g.moveTo(px, top); g.lineTo(px, height - bottom); g.stroke();
+    g.fillStyle = '#748293'; g.textAlign = 'center'; g.textBaseline = 'top';
+    g.fillText(label, px, height - bottom + 12);
+  });
+  g.strokeStyle = '#8d9bab'; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(left, Y(0)); g.lineTo(width - right, Y(0)); g.stroke();
+  g.beginPath(); g.moveTo(X(0), top); g.lineTo(X(0), height - bottom); g.stroke();
+  g.fillStyle = '#506174'; g.font = 'italic 15px Georgia';
+  g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText('y', left - 12, top - 4);
+  g.textAlign = 'right'; g.textBaseline = 'top'; g.fillText('x', width - right + 1, Y(0) + 6);
+
+  const fn = x => {
+    if (activeGraph === 'sin') return Math.sin(x);
+    if (activeGraph === 'cos') return Math.cos(x);
+    if (activeGraph === 'tan') return Math.tan(x);
+    return 1 / Math.tan(x);
+  };
+
+  // Mark asymptotes for tan/cot.
+  if (activeGraph === 'tan' || activeGraph === 'cot') {
+    const base = activeGraph === 'tan' ? Math.PI / 2 : 0;
+    const step = Math.PI;
+    g.save(); g.setLineDash([6, 5]); g.strokeStyle = '#d58a32'; g.lineWidth = 1.5;
+    for (let k = -3; k <= 3; k++) {
+      const a = base + k * step;
+      if (a < xMin - 1e-8 || a > xMax + 1e-8) continue;
+      const px = X(a);
+      g.beginPath(); g.moveTo(px, top); g.lineTo(px, height - bottom); g.stroke();
+    }
+    g.restore();
+  }
+
+  // Draw the graph in short segments and break at vertical asymptotes.
+  g.save();
+  g.beginPath();
+  let penDown = false;
+  let previousY = null;
+  const steps = 2400;
+  for (let i = 0; i <= steps; i++) {
+    const x = xMin + (xMax - xMin) * i / steps;
+    const y = fn(x);
+    const visible = Number.isFinite(y) && y >= yMin - .15 && y <= yMax + .15;
+    const jump = previousY !== null && Math.abs(y - previousY) > (activeGraph === 'tan' || activeGraph === 'cot' ? 1.0 : 2.5);
+    if (!visible || jump) {
+      penDown = false;
+      previousY = Number.isFinite(y) ? y : null;
+      continue;
+    }
+    const px = X(x), py = Y(y);
+    if (!penDown) { g.moveTo(px, py); penDown = true; }
+    else g.lineTo(px, py);
+    previousY = y;
+  }
+  g.strokeStyle = '#287dc2'; g.lineWidth = 3.2; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke();
+  g.restore();
+
+  const details = {
+    sin: 'Синус: период 2π, область значений [−1; 1].',
+    cos: 'Косинус: период 2π, область значений [−1; 1].',
+    tan: 'Тангенс: период π, область значений ℝ. Вертикальные асимптоты: x = π/2 + πn.',
+    cot: 'Котангенс: период π, область значений ℝ. Вертикальные асимптоты: x = πn.'
+  };
+  document.getElementById('graphDescription').textContent = details[activeGraph];
+  document.getElementById('graphAsymptoteLegend').hidden = !(activeGraph === 'tan' || activeGraph === 'cot');
+}
+
+/* ==================== Конвертер градусов и радиан ==================== */
+
+function formatDegrees(value) {
+  const rounded = Math.round(value * 1e8) / 1e8;
+  return String(rounded).replace('.', ',') + '°';
+}
+
+function updateRadiansFromDegrees() {
+  const degInput = document.getElementById('degreesInput');
+  const radInput = document.getElementById('radiansInput');
+  const error = document.getElementById('converterError');
+  try {
+    const degrees = evalFormula(degInput.value.replace(/°/g, ''), 0);
+    const radians = degrees * PI / 180;
+    radInput.value = nicePi(radians).replace(/π/g, 'π');
+    error.textContent = '';
+  } catch (e) {
+    error.textContent = 'Не удалось распознать градусы. Например: 180 или 45.';
+  }
+}
+
+function updateDegreesFromRadians() {
+  const degInput = document.getElementById('degreesInput');
+  const radInput = document.getElementById('radiansInput');
+  const error = document.getElementById('converterError');
+  try {
+    const radians = evalFormula(radInput.value, 0);
+    degInput.value = formatDegrees(radians * 180 / PI);
+    error.textContent = '';
+  } catch (e) {
+    error.textContent = 'Не удалось распознать радианы. Например: π, π/2 или 3π/4.';
+  }
 }
 
 /* ==================== Математическая клавиатура ==================== */
@@ -973,8 +1728,22 @@ function toggleKeyboard() {
 
 cv.addEventListener('click', handleCanvasPointSelection);
 
+const degreesInput = document.getElementById('degreesInput');
+const radiansInput = document.getElementById('radiansInput');
+degreesInput.addEventListener('change', updateRadiansFromDegrees);
+degreesInput.addEventListener('keydown', event => { if (event.key === 'Enter') updateRadiansFromDegrees(); });
+radiansInput.addEventListener('change', updateDegreesFromRadians);
+radiansInput.addEventListener('keydown', event => { if (event.key === 'Enter') updateDegreesFromRadians(); });
+
+window.addEventListener('resize', () => {
+  resizeCanvas();
+  draw();
+});
+
 entry.addEventListener('change', draw);
 entry.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); draw(); } });
+resizeCanvas();
+updateQuadrantSigns();
 draw();
 </script>
 </body>
